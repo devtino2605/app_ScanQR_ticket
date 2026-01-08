@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:readhoadon/services/api_service.dart';
 
 class QrScannerScreen extends StatefulWidget {
@@ -15,29 +15,30 @@ class QrScannerScreen extends StatefulWidget {
 }
 
 class _QrScannerScreenState extends State<QrScannerScreen> {
-  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
-  QRViewController? controller;
+  MobileScannerController cameraController = MobileScannerController();
   String errorMessage = '';
   String successMessage = '';
   bool isScanning = true;
 
   @override
   void dispose() {
-    controller?.dispose();
+    cameraController.dispose();
     super.dispose();
   }
 
-  void _onQRViewCreated(QRViewController controller) {
-    this.controller = controller;
-    controller.scannedDataStream.listen((scanData) {
-      if (isScanning) {
+  void _onDetect(BarcodeCapture capture) {
+    if (isScanning && capture.barcodes.isNotEmpty) {
+      final barcode = capture.barcodes.first;
+      final String? code = barcode.rawValue;
+      
+      if (code != null) {
         setState(() {
           isScanning = false;
         });
-        controller.pauseCamera();
-        _validateQrCode(scanData.code!);
+        cameraController.stop();
+        _validateQrCode(code);
       }
-    });
+    }
   }
 
   Future<void> _validateQrCode(String qrCode) async {
@@ -884,7 +885,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       errorMessage = '';
       successMessage = '';
     });
-    controller?.resumeCamera();
+    cameraController.start();
   }
 
   @override
@@ -899,16 +900,9 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
         children: <Widget>[
           Expanded(
             flex: 4,
-            child: QRView(
-              key: qrKey,
-              onQRViewCreated: _onQRViewCreated,
-              overlay: QrScannerOverlayShape(
-                borderColor: Colors.green,
-                borderRadius: 10,
-                borderLength: 30,
-                borderWidth: 10,
-                cutOutSize: 300,
-              ),
+            child: MobileScanner(
+              controller: cameraController,
+              onDetect: _onDetect,
             ),
           ),
           Expanded(
