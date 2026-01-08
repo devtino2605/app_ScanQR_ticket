@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'qr_scanner_screen.dart' as main_qr;
 import 'login_screen.dart';
 import 'passenger_list_screen.dart';
+import 'freight_list_screen.dart';
 import 'package:readhoadon/services/api_service.dart';
 import 'package:readhoadon/models/trip_model.dart';
 
@@ -957,6 +958,61 @@ class _TripListScreenState extends State<TripListScreen> {
                                           ),
                                         ),
                                       ],
+                                    ],
+                                  ),
+                                  
+                                  SizedBox(height: 16),
+                                  
+                                  // Action buttons row
+                                  Row(
+                                    children: [
+                                      // View Passengers button
+                                      Expanded(
+                                        child: ElevatedButton.icon(
+                                          onPressed: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) => PassengerListScreen(trip: trip),
+                                              ),
+                                            );
+                                          },
+                                          icon: Icon(Icons.people, size: 18),
+                                          label: Text('Xem Khách'),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.blue[600],
+                                            foregroundColor: Colors.white,
+                                            padding: EdgeInsets.symmetric(vertical: 12),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 12),
+                                      // View Freight button
+                                      Expanded(
+                                        child: ElevatedButton.icon(
+                                          onPressed: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) => FreightListScreen(trip: trip),
+                                              ),
+                                            );
+                                          },
+                                          icon: Icon(Icons.inventory_2, size: 18),
+                                          label: Text('Xem Hàng'),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.orange[600],
+                                            foregroundColor: Colors.white,
+                                            padding: EdgeInsets.symmetric(vertical: 12),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ],

@@ -3,9 +3,10 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '/models/trip_model.dart';
 import '/models/passenger_model.dart';
+import '/models/freight_model.dart';
 
 class ApiService {
-  static String baseUrl = 'http://192.168.1.9:8080/api'; // URL mặc định
+  static String baseUrl = 'http://192.168.1.1:8080/api'; // URL mặc định
   
   // Cập nhật baseUrl
   static void updateBaseUrl(String newBaseUrl) {
@@ -87,7 +88,7 @@ class ApiService {
           } else if (data.containsKey('trips')) {
             trips = data['trips'] as List<dynamic>;
           } else {
-            throw Exception('Không tìm thấy danh sách chuyến đi trong response: ${data.keys}');
+            throw Exception('Không tìm thấy anh sách chuyến đi trong response: ${data.keys}');
           }
           return trips.map((json) => Trip.fromJson(json)).toList();
         } else if (data is List<dynamic>) {
@@ -301,5 +302,192 @@ class ApiService {
   Future<bool> isLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('accessToken') != null;
+  }
+
+  // ==================== FREIGHT API ====================
+  
+  // Lấy danh sách hàng ký gửi của chuyến đi
+  Future<List<Freight>> getTripFreights(int tripId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('accessToken');
+      if (token == null) throw Exception('Chưa đăng nhập');
+
+      print('Calling API: $baseUrl/cargo/trip/$tripId');
+
+      final response = await http.get(
+        Uri.parse('$baseUrl/cargo/trip/$tripId'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        
+        if (data is Map<String, dynamic>) {
+          // Backend trả về: {"code": 200, "message": "...", "result": {"content": [...]}}
+          if (data.containsKey('result') && data['result'] is Map) {
+            final result = data['result'] as Map<String, dynamic>;
+            if (result.containsKey('content') && result['content'] is List) {
+              final freights = result['content'] as List<dynamic>;
+              return freights.map((json) => Freight.fromJson(json)).toList();
+            }
+            throw Exception('Không tìm thấy content trong result');
+          } else if (data.containsKey('result') && data['result'] is List) {
+            final freights = data['result'] as List<dynamic>;
+            return freights.map((json) => Freight.fromJson(json)).toList();
+          } else if (data.containsKey('content') && data['content'] is List) {
+            final freights = data['content'] as List<dynamic>;
+            return freights.map((json) => Freight.fromJson(json)).toList();
+          }
+          throw Exception('Không tìm thấy danh sách hàng ký gửi trong response: ${data.keys}');
+        } else if (data is List<dynamic>) {
+          return data.map((json) => Freight.fromJson(json)).toList();
+        }
+        throw Exception('Format response không đúng: ${data.runtimeType}');
+      } else if (response.statusCode == 401) {
+        await prefs.remove('accessToken');
+        throw Exception('Phiên đăng nhập đã hết hạn');
+      } else {
+        final errorData = jsonDecode(response.body);
+        throw Exception(errorData['message'] ?? 'Không thể lấy danh sách hàng ký gửi');
+      }
+    } catch (e) {
+      if (e is Exception) {
+        rethrow;
+      }
+      throw Exception('Lỗi kết nối: $e');
+    }
+  }
+
+  // Xác thực mã ký gửi hàng với chuyến đi
+  Future<Map<String, dynamic>> validateFreightTrip(int tripId, String freightCode) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('accessToken');
+      if (token == null) throw Exception('Chưa đăng nhập');
+
+      print('Calling API: $baseUrl/cargo/validate');
+      print('Request body: {tripId: $tripId, cargoCode: $freightCode}');
+
+      final response = await http.post(
+        Uri.parse('$baseUrl/cargo/validate-cargo-trip'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'tripId': tripId, 'cargoCode': freightCode}),
+      );
+      
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+      
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      } else if (response.statusCode == 401) {
+        await prefs.remove('accessToken');
+        throw Exception('Phiên đăng nhập đã hết hạn');
+      } else {
+        final errorData = jsonDecode(response.body);
+        throw Exception(errorData['message'] ?? 'Hàng ký gửi không thuộc về chuyến đi này');
+      }
+    } catch (e) {
+      if (e is Exception) {
+        rethrow;
+      }
+      throw Exception('Lỗi kết nối: $e');
+    }
+  }
+
+  // Xác thực QR người nhận hàng
+  Future<Map<String, dynamic>> verifyReceiverQr(String qrToken) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('accessToken');
+      if (token == null) throw Exception('Chưa đăng nhập');
+
+      print('Calling API: $baseUrl/cargo/verify-qr-pickup');
+      print('Request body: {qrToken: $qrToken}');
+
+      final response = await http.post(
+        Uri.parse('$baseUrl/cargo/verify-qr-pickup'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'qrToken': qrToken}),
+      );
+      
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+      
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      } else if (response.statusCode == 401) {
+        await prefs.remove('accessToken');
+        throw Exception('Phiên đăng nhập đã hết hạn');
+      } else {
+        final errorData = jsonDecode(response.body);
+        throw Exception(errorData['message'] ?? 'Không thể xác thực QR người nhận');
+      }
+    } catch (e) {
+      if (e is Exception) {
+        rethrow;
+      }
+      throw Exception('Lỗi kết nối: $e');
+    }
+  }
+
+  // Cập nhật trạng thái hàng ký gửi
+  Future<Map<String, dynamic>> updateFreightStatus(String cargoCode, String status, {String? notes, String? location}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('accessToken');
+      if (token == null) throw Exception('Chưa đăng nhập');
+
+      print('Calling API: $baseUrl/cargo/$cargoCode/status');
+      print('Request body: {status: $status, notes: $notes, location: $location}');
+
+      final requestBody = <String, dynamic>{
+        'status': status,
+      };
+      
+      if (notes != null && notes.isNotEmpty) {
+        requestBody['notes'] = notes;
+      }
+      
+      if (location != null && location.isNotEmpty) {
+        requestBody['location'] = location;
+      }
+
+      final response = await http.put(
+        Uri.parse('$baseUrl/cargo/$cargoCode/status'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(requestBody),
+      );
+      
+      print('Response status: ${response.statusCode}');
+      print('Response body: ${response.body}');
+      
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      } else if (response.statusCode == 401) {
+        await prefs.remove('accessToken');
+        throw Exception('Phiên đăng nhập đã hết hạn');
+      } else {
+        final errorData = jsonDecode(response.body);
+        throw Exception(errorData['message'] ?? 'Không thể cập nhật trạng thái hàng ký gửi');
+      }
+    } catch (e) {
+      if (e is Exception) {
+        rethrow;
+      }
+      throw Exception('Lỗi kết nối: $e');
+    }
   }
 }
