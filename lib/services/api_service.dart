@@ -90,6 +90,21 @@ class ApiService {
           } else {
             throw Exception('Không tìm thấy anh sách chuyến đi trong response: ${data.keys}');
           }
+          
+          // DEBUG: In ra route_stops và city/address của trip đầu tiên
+          if (trips.isNotEmpty) {
+            print('DEBUG First trip: ${trips[0]}');
+            print('DEBUG start_city: ${trips[0]['start_city']}');
+            print('DEBUG start_address: ${trips[0]['start_address']}');
+            print('DEBUG end_city: ${trips[0]['end_city']}');
+            print('DEBUG end_address: ${trips[0]['end_address']}');
+            if (trips[0]['route_stops'] != null) {
+              print('DEBUG route_stops found: ${trips[0]['route_stops']}');
+            } else {
+              print('DEBUG route_stops is NULL');
+            }
+          }
+          
           return trips.map((json) => Trip.fromJson(json)).toList();
         } else if (data is List<dynamic>) {
           return data.map((json) => Trip.fromJson(json)).toList();

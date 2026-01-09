@@ -22,6 +22,9 @@ Trip _$TripFromJson(Map<String, dynamic> json) => Trip(
       amenities: json['amenities'] == null
           ? null
           : Amenities.fromJson(json['amenities'] as Map<String, dynamic>),
+      routeStops: (json['route_stops'] as List<dynamic>?)
+          ?.map((e) => RouteStop.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$TripToJson(Trip instance) => <String, dynamic>{
@@ -36,16 +39,43 @@ Map<String, dynamic> _$TripToJson(Trip instance) => <String, dynamic>{
       'average_rating': instance.averageRating,
       'route': instance.route,
       'amenities': instance.amenities,
+      'route_stops': instance.routeStops,
     };
 
 Route _$RouteFromJson(Map<String, dynamic> json) => Route(
       startLocation: json['start_location'] as String?,
       endLocation: json['end_location'] as String?,
+      startCity: json['start_city'] as String?,
+      startAddress: json['start_address'] as String?,
+      endCity: json['end_city'] as String?,
+      endAddress: json['end_address'] as String?,
     );
 
 Map<String, dynamic> _$RouteToJson(Route instance) => <String, dynamic>{
       'start_location': instance.startLocation,
       'end_location': instance.endLocation,
+      'start_city': instance.startCity,
+      'start_address': instance.startAddress,
+      'end_city': instance.endCity,
+      'end_address': instance.endAddress,
+    };
+
+RouteStop _$RouteStopFromJson(Map<String, dynamic> json) => RouteStop(
+      locationId: (json['location_id'] as num?)?.toInt(),
+      locationName: json['location_name'] as String?,
+      locationCity: json['location_city'] as String?,
+      locationAddress: json['location_address'] as String?,
+      stopOrder: (json['stop_order'] as num?)?.toInt(),
+      timeOffsetFromStart: (json['time_offset_from_start'] as num?)?.toInt(),
+    );
+
+Map<String, dynamic> _$RouteStopToJson(RouteStop instance) => <String, dynamic>{
+      'location_id': instance.locationId,
+      'location_name': instance.locationName,
+      'location_city': instance.locationCity,
+      'location_address': instance.locationAddress,
+      'stop_order': instance.stopOrder,
+      'time_offset_from_start': instance.timeOffsetFromStart,
     };
 
 Amenities _$AmenitiesFromJson(Map<String, dynamic> json) => Amenities(

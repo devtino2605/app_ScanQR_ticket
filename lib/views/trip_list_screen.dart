@@ -452,38 +452,6 @@ class _TripListScreenState extends State<TripListScreen> {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Color.fromARGB(255, 27, 170, 72),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(Icons.directions_bus, color: Colors.white, size: 20),
-                      ),
-                      SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Tổng cộng',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Color.fromARGB(255, 27, 170, 72),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            Text(
-                              '${trips.length} chuyến đi',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Color.fromARGB(255, 27, 170, 72),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                       if (selectedTripId != null)
                         Container(
                           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -752,7 +720,7 @@ class _TripListScreenState extends State<TripListScreen> {
                                     ),
                                     child: Column(
                                       children: [
-                                        if (trip.route?.startLocation != null)
+                                        if (trip.route?.startLocation != null || trip.route?.startAddress != null)
                                           Row(
                                             children: [
                                               Container(
@@ -765,17 +733,91 @@ class _TripListScreenState extends State<TripListScreen> {
                                               ),
                                               SizedBox(width: 12),
                                               Expanded(
-                                                child: Text(
-                                                  'Từ: ${trip.route!.startLocation}',
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: Colors.grey[700],
-                                                  ),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      'Từ: ${trip.route?.startLocation ?? trip.route?.startAddress ?? ''}',
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight: FontWeight.w500,
+                                                        color: Colors.grey[700],
+                                                      ),
+                                                    ),
+                                                    if (trip.route?.startCity != null)
+                                                      Text(
+                                                        trip.route!.startCity!,
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Colors.grey[500],
+                                                          fontStyle: FontStyle.italic,
+                                                        ),
+                                                      ),
+                                                  ],
                                                 ),
                                               ),
                                             ],
                                           ),
+                                        
+                                        // Route stops section
+                                        if (trip.routeStops != null && trip.routeStops!.isNotEmpty)
+                                          ...trip.routeStops!.map((stop) => Column(
+                                            children: [
+                                              Container(
+                                                margin: EdgeInsets.symmetric(vertical: 6),
+                                                height: 18,
+                                                child: Row(
+                                                  children: [
+                                                    SizedBox(width: 4),
+                                                    Container(
+                                                      width: 1,
+                                                      color: Colors.grey[300],
+                                                    ),
+                                                    SizedBox(width: 8),
+                                                    Icon(Icons.more_vert, color: Colors.grey[400], size: 14),
+                                                  ],
+                                                ),
+                                              ),
+                                              Row(
+                                                children: [
+                                                  Container(
+                                                    width: 8,
+                                                    height: 8,
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.blue[400],
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 12),
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        Text(
+                                                          '${stop.locationName ?? ''}',
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            fontWeight: FontWeight.w500,
+                                                            color: Colors.grey[700],
+                                                          ),
+                                                        ),
+                                                        if (stop.timeOffsetFromStart != null)
+                                                          Text(
+                                                            '+${stop.timeOffsetFromStart} phút',
+                                                            style: TextStyle(
+                                                              fontSize: 11,
+                                                              color: Colors.blue[600],
+                                                              fontStyle: FontStyle.italic,
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          )).toList(),
+                                        
                                         if (trip.route?.startLocation != null && trip.route?.endLocation != null)
                                           Container(
                                             margin: EdgeInsets.symmetric(vertical: 8),
@@ -792,7 +834,7 @@ class _TripListScreenState extends State<TripListScreen> {
                                               ],
                                             ),
                                           ),
-                                        if (trip.route?.endLocation != null)
+                                        if (trip.route?.endLocation != null || trip.route?.endAddress != null)
                                           Row(
                                             children: [
                                               Container(
@@ -805,13 +847,27 @@ class _TripListScreenState extends State<TripListScreen> {
                                               ),
                                               SizedBox(width: 12),
                                               Expanded(
-                                                child: Text(
-                                                  'Đến: ${trip.route!.endLocation}',
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: Colors.grey[700],
-                                                  ),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      'Đến: ${trip.route?.endLocation ?? trip.route?.endAddress ?? ''}',
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                        fontWeight: FontWeight.w500,
+                                                        color: Colors.grey[700],
+                                                      ),
+                                                    ),
+                                                    if (trip.route?.endCity != null)
+                                                      Text(
+                                                        trip.route!.endCity!,
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Colors.grey[500],
+                                                          fontStyle: FontStyle.italic,
+                                                        ),
+                                                      ),
+                                                  ],
                                                 ),
                                               ),
                                             ],

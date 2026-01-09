@@ -32,6 +32,9 @@ class Trip {
   
   Route? route;
   Amenities? amenities;
+  
+  @JsonKey(name: 'route_stops')
+  List<RouteStop>? routeStops;
 
   Trip({
     this.tripId,
@@ -45,6 +48,7 @@ class Trip {
     this.averageRating,
     this.route,
     this.amenities,
+    this.routeStops,
   });
 
   factory Trip.fromJson(Map<String, dynamic> json) => _$TripFromJson(json);
@@ -60,11 +64,63 @@ class Route {
   
   @JsonKey(name: 'end_location')
   String? endLocation;
+  
+  @JsonKey(name: 'start_city')
+  String? startCity;
+  
+  @JsonKey(name: 'start_address')
+  String? startAddress;
+  
+  @JsonKey(name: 'end_city')
+  String? endCity;
+  
+  @JsonKey(name: 'end_address')
+  String? endAddress;
 
-  Route({this.startLocation, this.endLocation});
+  Route({
+    this.startLocation, 
+    this.endLocation,
+    this.startCity,
+    this.startAddress,
+    this.endCity,
+    this.endAddress,
+  });
 
   factory Route.fromJson(Map<String, dynamic> json) => _$RouteFromJson(json);
   Map<String, dynamic> toJson() => _$RouteToJson(this);
+}
+
+@JsonSerializable()
+class RouteStop {
+  @JsonKey(name: 'location_id')
+  int? locationId;
+  
+  @JsonKey(name: 'location_name')
+  String? locationName;
+  
+  @JsonKey(name: 'location_city')
+  String? locationCity;
+  
+  @JsonKey(name: 'location_address')
+  String? locationAddress;
+  
+  @JsonKey(name: 'stop_order')
+  int? stopOrder;
+  
+  @JsonKey(name: 'time_offset_from_start')
+  int? timeOffsetFromStart;
+
+  RouteStop({
+    this.locationId,
+    this.locationName,
+    this.locationCity,
+    this.locationAddress,
+    this.stopOrder,
+    this.timeOffsetFromStart,
+  });
+
+  factory RouteStop.fromJson(Map<String, dynamic> json) => _$RouteStopFromJson(json);
+  Map<String, dynamic> toJson() => _$RouteStopToJson(this);
 }
 
 @JsonSerializable()
